@@ -338,7 +338,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
   <div class="sec">About</div>
   <div class="group"><div class="cell about">
     The link or file is sent to Google Gemini so it can listen to the song. Your key and your songs are kept only in this browser. Only public YouTube videos work. Lyrics of other people's songs are for personal use; publishing them may break copyright.
-    <div style="margin-top:8px"><b>Gaanlipi Web 2.2</b></div>
+    <div style="margin-top:8px"><b>Gaanlipi Web 2.3</b></div>
   </div></div>
 </section>
 </div>
@@ -1016,7 +1016,13 @@ if (shared && videoId(shared)) {
   $("link").value = watchUrl(videoId(shared)); onLink();
   if (store.get("key", "")) start();
 }
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  // When a new version of the app arrives, reload once so the update shows straight away.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloaded && !ctrl) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+}
 }
 </script>
 </body>
