@@ -203,22 +203,16 @@ svg{display:block}
 .lyr.sync .ln.on{opacity:1;color:var(--pri);font-weight:600}
 .lyr.sync .ln.on .tm{background:var(--pri);color:var(--onpri)}
 
-/* result screen: everything above the lyrics stays put, only the lyrics scroll */
-body.lock{overflow:hidden}
-body.lock .app{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
-body.lock .topbar{flex:none;box-shadow:none}
-body.lock #s-result.on{display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:calc(78px + var(--sab))}
-body.lock #showBox{display:flex;flex-direction:column;flex:1;min-height:0}
-body.lock .r-head,body.lock .player,body.lock .actions{flex:none}
+/* result screen: the page scrolls normally; the lyrics card is one screen tall and scrolls on its own */
 .lyrcard{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
-body.lock .lyrcard{flex:1;min-height:0;display:flex;flex-direction:column}
+body.lock #s-result.on{padding-bottom:calc(82px + var(--sab))}
+body.lock .lyrcard{height:var(--lyrh,70vh);display:flex;flex-direction:column}
 body.lock .switch{flex:none}
 .lscroll{position:relative}
 body.lock .lscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .lfoot{padding:4px 16px 18px}
 .lfoot .note{margin:8px 0}
 .lfoot .meta{margin-top:12px}
-@media (max-height:760px){body.lock .r-head{margin:0 0 10px}body.lock .r-art{width:48px;height:48px;font-size:20px;border-radius:14px}body.lock .r-head h1{font-size:19px}body.lock .actions{margin-bottom:10px}body.lock .act{padding:9px 2px 7px}}
 .meta{font-size:12px;color:var(--soft);margin-top:12px;overflow-wrap:anywhere}
 textarea.input{min-height:340px;font:17px/1.8 var(--bn);resize:vertical}
 .input.bnf{font-family:var(--bn)}
@@ -359,7 +353,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
   <div class="sec">About</div>
   <div class="group"><div class="cell about">
     The link or file is sent to Google Gemini so it can listen to the song. Your key and your songs are kept only in this browser. Only public YouTube videos work. Lyrics of other people's songs are for personal use; publishing them may break copyright.
-    <div style="margin-top:8px"><b>Gaanlipi Web 2.5</b></div>
+    <div style="margin-top:8px"><b>Gaanlipi Web 2.6</b></div>
   </div></div>
 </section>
 </div>
@@ -707,7 +701,12 @@ function show(screen, push = true) {
   setLock();
   window.scrollTo(0, 0);
 }
-function setLock() { document.body.classList.toggle("lock", $("s-result").classList.contains("on") && $("editBox").classList.contains("hidden")); }
+function setLock() { document.body.classList.toggle("lock", $("s-result").classList.contains("on") && $("editBox").classList.contains("hidden")); sizeLyrics(); }
+function sizeLyrics() {
+  const h = window.innerHeight - $("topbar").offsetHeight - $("nav").offsetHeight - 18;
+  document.documentElement.style.setProperty("--lyrh", Math.max(260, h) + "px");
+}
+window.addEventListener("resize", sizeLyrics);
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith("song-")) { const s = songs.find(x => String(x.id) === h.slice(5)); if (s) { openSong(s, false); return; } }
@@ -969,13 +968,8 @@ function sync() {
   for (const l of lines) { const hit = l.dataset.t === on; l.classList.toggle("on", hit); if (hit && !first) first = l; }
   if (first && c.playing && !$("showBox").classList.contains("hidden")) {
     const box = $("lscroll");
-    if (document.body.classList.contains("lock")) {
-      const top = first.offsetTop - box.scrollTop, h = box.clientHeight;
-      if (top < h * 0.15 || top + first.offsetHeight > h * 0.75) box.scrollTo({ top: first.offsetTop - h * 0.35, behavior: "smooth" });
-    } else {
-      const r = first.getBoundingClientRect(), vh = window.innerHeight;
-      if (r.top < vh * 0.25 || r.bottom > vh * 0.7) first.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    const top = first.offsetTop - box.scrollTop, h = box.clientHeight;
+    if (top < h * 0.15 || top + first.offsetHeight > h * 0.75) box.scrollTo({ top: first.offsetTop - h * 0.35, behavior: "smooth" });
   }
 }
 function seekTo(sec) {
@@ -1002,41 +996,6 @@ $("reattachFile").addEventListener("change", async () => {
   setupPlayer(current);
 });
 
-
-// ---------- swiping anywhere on the lyrics screen scrolls the lyrics ----------
-{
-  const box = () => $("lscroll");
-  const active = t => document.body.classList.contains("lock") && !t.closest("#lscroll, #nav, .scrim, input, textarea, select");
-  let y0 = null, last = 0, lastT = 0, vel = 0, moved = false, fling = 0;
-  const stopFling = () => { cancelAnimationFrame(fling); fling = 0; };
-  document.addEventListener("wheel", e => {
-    if (!active(e.target)) return;
-    e.preventDefault(); box().scrollTop += e.deltaY;
-  }, { passive: false });
-  document.addEventListener("touchstart", e => {
-    if (e.touches.length !== 1 || !active(e.target)) { y0 = null; return; }
-    stopFling(); y0 = last = e.touches[0].clientY; lastT = performance.now(); vel = 0; moved = false;
-  }, { passive: true });
-  document.addEventListener("touchmove", e => {
-    if (y0 === null) return;
-    const y = e.touches[0].clientY, t = performance.now();
-    if (!moved && Math.abs(y - y0) < 6) return;
-    moved = true; e.preventDefault();
-    const dy = last - y; box().scrollTop += dy;
-    vel = dy / Math.max(1, t - lastT); last = y; lastT = t;
-  }, { passive: false });
-  document.addEventListener("touchend", () => {
-    if (y0 === null || !moved) { y0 = null; return; }
-    y0 = null;
-    let v = vel * 16, prev = performance.now();
-    const step = now => {
-      const dt = (now - prev) / 16; prev = now;
-      box().scrollTop += v * dt; v *= Math.pow(0.95, dt);
-      if (Math.abs(v) > 0.3) fling = requestAnimationFrame(step); else fling = 0;
-    };
-    if (Math.abs(v) > 1) fling = requestAnimationFrame(step);
-  }, { passive: true });
-}
 
 // ---------- library ----------
 function renderLibrary() {
