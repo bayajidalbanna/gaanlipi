@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>গানলিপি · Gaanlipi</title>
+<meta name="description" content="ইউটিউব লিংক বা গানের ফাইল থেকে বাংলা গানের কথা লিখে দেয়।">
+<meta name="theme-color" content="#0E3B36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#0E3B36;--teal:#136F63;--amber:#F2B544;--cream:#FBF7F0;
+  --bg:var(--cream);--ink:#1C1B19;--soft:#5B564E;--card:#EFE9DF;--line:#D9D1C4;
+  --pri:var(--teal);--onpri:#fff;--tint:#D3EDE7;--warm:#FCEBC7;--onwarm:#4A3105;--time:#B7791F;
+  --err:#B3261E;--errbg:#F9DEDC;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121614;--ink:#E6E2DA;--soft:#B9B3A8;--card:#1F2522;--line:#333b37;
+  --pri:#7FD3C4;--onpri:#0E3B36;--tint:#1F4D47;--warm:#4D3812;--onwarm:#FCEBC7;--time:#F2B544;
+  --err:#F2B8B5;--errbg:#601410;
+}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
+.bar{max-width:760px;margin:auto;display:flex;align-items:center;gap:6px;padding:10px max(4vw,12px)}
+.brand{flex:1;display:flex;align-items:baseline;gap:10px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.brand b{font:400 28px/1.1 "Tiro Bangla",serif;color:#fff}
+.brand small{color:var(--amber);font-size:13px;letter-spacing:.02em}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
+.ib:hover,.ib:focus-visible{background:rgba(255,255,255,.12);outline:none}
+.ib svg{width:24px;height:24px}
+
+main{max-width:760px;margin:auto;padding:20px max(4vw,14px) 60px}
+.view{display:none}.view.on{display:block}
+h1{font:400 clamp(26px,5vw,36px)/1.15 "Tiro Bangla",serif;margin:4px 0 6px;text-wrap:balance}
+h2{font-size:19px;margin:26px 0 8px}
+.lede{color:var(--soft);margin:0 0 18px}
+.note{font-size:14px;color:var(--soft)}
+.card{background:var(--card);border-radius:16px;padding:16px}
+.warn{background:var(--warm);color:var(--onwarm);border-radius:14px;padding:14px 16px;cursor:pointer;margin-bottom:16px;border:0;width:100%;text-align:left}
+.errbox{background:var(--errbg);color:var(--err);border-radius:14px;padding:14px 16px;margin:14px 0;white-space:pre-line}
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field{flex:1;min-height:50px;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;font-size:16px}
+.field:focus{outline:none;border-color:var(--pri)}
+textarea.field{width:100%;min-height:340px;line-height:1.75;resize:vertical}
+.btn{min-height:44px;border-radius:12px;border:1.5px solid var(--pri);background:transparent;color:var(--pri);padding:8px 16px;font-weight:600;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn.solid{background:var(--pri);color:var(--onpri)}
+.btn.tone{background:var(--warm);color:var(--onwarm);border-color:transparent}
+.btn.danger{border-color:var(--err);color:var(--err)}
+.btn:disabled{opacity:.45;cursor:default}
+.go{width:100%;min-height:58px;font-size:20px;margin-top:22px;border-radius:16px}
+.or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14px;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:transparent;padding:6px 16px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--warm);color:var(--onwarm);border-color:transparent;font-weight:600}
+.info{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-top:10px}
+.info .t{font-weight:600;line-height:1.35}.info .s{font-size:13px;color:var(--soft)}
+.info .x{margin-left:auto;flex:none}
+.dot{width:36px;height:36px;border-radius:10px;background:var(--deep);flex:none;display:grid;place-items:center}
+.dot svg{width:20px;height:20px}
+.hidden{display:none!important}
+.bad{color:var(--err);font-size:14px;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <button class="brand" data-go="home" aria-label="হোম"><b>গানলিপি</b><small>Gaanlipi</small></button>
+    <button class="ib" data-go="history" aria-label="আগের গানগুলো" title="আগের গানগুলো">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zm-4 5h2v2H3zm4 0h14v2H7z"/></svg></button>
+    <button class="ib" data-go="settings" aria-label="সেটিংস" title="সেটিংস">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.3 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  </div>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<style>
+.prog{background:var(--tint);border-radius:16px;padding:16px;margin-top:18px}
+.prog .track{height:6px;border-radius:3px;background:rgba(19,111,99,.18);overflow:hidden}
+.prog .track i{display:block;height:100%;width:35%;background:var(--pri);border-radius:3px;animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.prog p{margin:12px 0 6px;white-space:pre-line}
+.recent{display:grid;gap:10px}
+.song{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;padding:12px 14px;cursor:pointer}
+.song:focus-visible{outline:3px solid var(--amber)}
+.song b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song span{display:block;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<section class="view on" id="v-home">
+  <h1>ইউটিউবের গান দাও, কথা লিখে দেব</h1>
+  <p class="lede">লিংক পেস্ট করো, বা ফোন থেকে গানের ফাইল বেছে নাও। গানটা শুনে AI পুরো লিরিক্স লিখে দেবে, প্রতিটা লাইনের সময়সহ।</p>
+  <button class="warn hidden" id="needKey" data-go="settings">শুরু করার আগে: সেটিংসে একটা ফ্রি Gemini API key বসাতে হবে। এখানে চাপ দাও →</button>
+
+  <label class="f" for="link">ইউটিউব লিংক</label>
+  <div class="row">
+    <input class="field" id="link" type="url" inputmode="url" placeholder="https://youtu.be/…" autocomplete="off">
+    <button class="btn" id="paste" type="button">পেস্ট</button>
+  </div>
+  <div class="bad hidden" id="linkBad">এটা ইউটিউব লিংক মনে হচ্ছে না।</div>
+  <div class="info hidden" id="linkInfo">
+    <div class="dot"><svg viewBox="0 0 24 24" fill="#F2B544"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/></svg></div>
+    <div><div class="t" id="liT"></div><div class="s" id="liS"></div></div>
+  </div>
+
+  <div class="or">অথবা</div>
+  <input type="file" id="file" accept="audio/*,video/*" class="hidden">
+  <button class="btn" id="pick" type="button" style="width:100%">ফোন/কম্পিউটার থেকে গানের ফাইল বেছে নাও (MP3 / MP4)</button>
+  <div class="info hidden" id="fileInfo">
+    <div class="dot"><svg viewBox="0 0 24 24" fill="#F2B544"><path d="M6 2h8l6 6v14H6zM13 3.5V9h5.5z"/></svg></div>
+    <div><div class="t" id="fiT"></div><div class="s" id="fiS"></div></div>
+    <button class="ib x" id="unpick" aria-label="বাদ দাও" style="color:var(--ink)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+  </div>
+
+  <label class="f">কীভাবে লিখব?</label>
+  <div class="chips" id="modes">
+    <button class="chip" data-mode="BANGLA" aria-pressed="true">বাংলা হরফে</button>
+    <button class="chip" data-mode="BANGLISH" aria-pressed="false">ইংরেজি হরফে (Banglish)</button>
+    <button class="chip" data-mode="BOTH" aria-pressed="false">দুটোই</button>
+  </div>
+
+  <label class="f" for="hint">গানের নাম / শিল্পী <span class="note">(না দিলেও চলবে)</span></label>
+  <input class="field" id="hint" style="width:100%" placeholder="যেমন: আমার সোনার বাংলা, রবীন্দ্রসংগীত">
+  <div class="note" style="margin-top:4px">দিলে নাম আর কঠিন শব্দ আরো ঠিকঠাক আসে।</div>
+
+  <div class="prog hidden" id="prog">
+    <div class="track"><i></i></div>
+    <p id="stage">শুরু করছি…</p>
+    <div class="row"><span class="note" id="elapsed"></span><span style="flex:1"></span><button class="btn" id="cancel">বাতিল করো</button></div>
+  </div>
+  <div class="errbox hidden" id="err"></div>
+
+  <button class="btn solid go" id="start" disabled>লিরিক্স লেখো</button>
+
+  <div id="recentWrap" class="hidden"><h2>সাম্প্রতিক</h2><div class="recent" id="recent"></div></div>
+</section>
+
+<!-- ============ RESULT ============ -->
+<style>
+.artist{color:var(--time);font-weight:600;margin:0 0 12px}
+.toggle{display:inline-flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;margin-bottom:6px}
+.toggle input{width:44px;height:26px;appearance:none;background:var(--line);border-radius:13px;position:relative;cursor:pointer;transition:background .2s}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle input:checked{background:var(--pri)}.toggle input:checked::after{transform:translateX(18px)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.lyr{background:var(--card);border-radius:16px;padding:18px 18px 22px;font-size:19px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+.lyr .ln{display:flex;gap:12px;align-items:baseline}.lyr .tm{flex:none;font:13px/1 ui-monospace,Menlo,monospace;color:var(--time);white-space:nowrap}
+.meta{font-size:12px;color:var(--soft);margin-top:18px;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 18px;border-radius:22px;font-size:15px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px;z-index:30}
+.dlg>div{background:var(--bg);border-radius:18px;padding:20px;max-width:380px;width:100%}
+</style>
+<section class="view" id="v-result">
+  <div id="showBox">
+    <h1 id="rTitle"></h1>
+    <p class="artist" id="rArtist"></p>
+    <label class="toggle" id="timesWrap"><input type="checkbox" id="times"> সময় দেখাও</label>
+    <div class="acts">
+      <button class="btn tone" id="copy">কপি</button>
+      <button class="btn tone" id="share">শেয়ার</button>
+      <button class="btn tone" id="dlTxt">সেভ .txt</button>
+      <button class="btn tone" id="dlLrc">সেভ .lrc</button>
+      <button class="btn tone" id="edit">ঠিক করো</button>
+    </div>
+    <div class="lyr" id="lyr"></div>
+    <p class="note">AI ভুল করতে পারে, বিশেষ করে বানানে। "ঠিক করো" চেপে নিজে ঠিক করে নিতে পারো।</p>
+    <div class="row">
+      <button class="btn" id="redo">আবার লেখাও</button>
+      <button class="btn danger" id="del">মুছে ফেলো</button>
+    </div>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div id="editBox" class="hidden">
+    <label class="f" for="eTitle">গানের নাম</label><input class="field" id="eTitle" style="width:100%">
+    <label class="f" for="eArtist">শিল্পী</label><input class="field" id="eArtist" style="width:100%">
+    <label class="f" for="eText">গানের কথা</label>
+    <p class="note" id="eHelp">প্রতি লাইনের শুরুতে [মিনিট:সেকেন্ড] রেখে দাও, তাহলে সময় ঠিক থাকবে।</p>
+    <textarea class="field" id="eText"></textarea>
+    <div class="row" style="margin-top:12px"><button class="btn solid" id="eSave">সেভ করো</button><button class="btn" id="eCancel">বাতিল</button></div>
+  </div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section class="view" id="v-history">
+  <h1>আগের গানগুলো</h1>
+  <input class="field" id="search" placeholder="খুঁজো…" style="width:100%;margin:8px 0 14px">
+  <div class="recent" id="hist"></div>
+  <p class="note hidden" id="histEmpty">এখনো কোনো গান লেখা হয়নি।</p>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<style>
+.steps{margin:6px 0 10px;padding-left:22px}.steps li{margin:4px 0}
+select.field{width:100%;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 14px) 22px;background-size:6px 6px;background-repeat:no-repeat}
+.howto{background:var(--tint);border-radius:16px;padding:16px;margin-top:18px}
+.howto a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--onwarm);background:var(--warm);padding:8px 16px;border-radius:12px;text-decoration:none}
+</style>
+<section class="view" id="v-settings">
+  <h1>সেটিংস</h1>
+  <label class="f" for="key">Gemini API key</label>
+  <div class="row">
+    <input class="field" id="key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+    <button class="btn" id="showKey" type="button">দেখাও</button>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn solid" id="saveKey">সেভ করো</button>
+    <button class="btn" id="testKey">পরীক্ষা করো</button>
+  </div>
+  <p id="keyStatus" style="white-space:pre-line"></p>
+
+  <div class="howto">
+    <b>ফ্রি key কীভাবে নেবে</b>
+    <ol class="steps">
+      <li>নিচের বাটন চেপে Google AI Studio খোলো।</li>
+      <li>তোমার Google (Gmail) অ্যাকাউন্টে লগইন করো।</li>
+      <li>"Create API key" চাপো, তারপর key-টা কপি করো।</li>
+      <li>এখানে পেস্ট করে "সেভ করো" চাপো।</li>
+    </ol>
+    <p class="note" style="margin:0 0 10px">ফ্রি প্ল্যানে দিনে মোট প্রায় ৮ ঘণ্টার ইউটিউব ভিডিও লেখানো যায়, মানে প্রায় ১০০টা গান। Key শুধু এই ব্রাউজারেই থাকে।</p>
+    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio খোলো</a>
+  </div>
+
+  <h2>AI মডেল</h2>
+  <select class="field" id="model"></select>
+  <p class="note">সাধারণত বদলানোর দরকার নেই। "gemini-flash-latest" সবসময় Google-এর নতুন Flash মডেল ব্যবহার করে। পুরো তালিকা দেখতে আগে "পরীক্ষা করো" চাপো।</p>
+
+  <h2>জেনে রাখো</h2>
+  <p class="note">গানটা শোনার জন্য লিংক বা ফাইল Google-এর Gemini-তে পাঠানো হয়। Key আর গানের তালিকা শুধু তোমার ব্রাউজারে থাকে, অন্য কোথাও না। শুধু পাবলিক ইউটিউব ভিডিও কাজ করে। অন্যের গানের লিরিক্স নিজের কাজে ব্যবহার করো; অনলাইনে প্রকাশ করলে কপিরাইটের ব্যাপার আছে।</p>
+  <p class="note">ফোনে Chrome-এ মেনু থেকে "Add to Home screen" চাপলে গানলিপি অ্যাপের মতো ইনস্টল হবে, আর ইউটিউব থেকে সরাসরি Share করে পাঠাতে পারবে।</p>
+  <p class="note">Gaanlipi Web 1.0</p>
+</section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const BASE = "https://generativelanguage.googleapis.com";
+const DEFAULT_MODEL = "gemini-flash-latest";
+const INLINE_LIMIT = 15 * 1024 * 1024;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const bn = n => String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+
+// ---------- storage ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("gl_" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("gl_" + k, JSON.stringify(v)); } catch {} }
+};
+let history = store.get("history", []);
+const saveHistory = () => store.set("history", history);
+
+// ---------- YouTube ----------
+function videoId(text) {
+  const pats = [
+    /(?:youtube\.com|youtube-nocookie\.com)\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/|v\/)([A-Za-z0-9_-]{11})/,
+    /youtu\.be\/([A-Za-z0-9_-]{11})/
+  ];
+  for (const p of pats) { const m = p.exec(text || ""); if (m) return m[1]; }
+  const bare = (text || "").trim();
+  return /^[A-Za-z0-9_-]{11}$/.test(bare) ? bare : null;
+}
+const watchUrl = id => "https://www.youtube.com/watch?v=" + id;
+async function ytInfo(id) {
+  try {
+    const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent(watchUrl(id)));
+    if (!r.ok) return null;
+    const j = await r.json();
+    return { title: j.title || "", channel: j.author_name || "" };
+  } catch { return null; }
+}
+
+// ---------- lyrics helpers ----------
+const STAMP = /^\[(\d{1,3}):(\d{2})(?:\.\d{1,3})?\]\s?/;
+function normTime(t) {
+  const c = String(t || "").trim().replace(/^\[|\]$/g, "");
+  if (!c) return "";
+  const n = c.split(":").map(x => Number(x.trim()));
+  if (n.some(isNaN)) return "";
+  const s = Math.floor(n.length === 1 ? n[0] : n.length === 2 ? n[0] * 60 + n[1] : n[n.length - 3] * 3600 + n[n.length - 2] * 60 + n[n.length - 1]);
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+function docFrom(lines) {
+  const out = [];
+  for (const l of lines) {
+    const p = l.time ? `[${l.time}] ` : "";
+    out.push(p + l.text);
+    if (l.roman) out.push(p + l.roman);
+  }
+  return out.join("\n");
+}
+const hasTimes = doc => doc.split("\n").some(l => STAMP.test(l));
+const plain = doc => doc.split("\n").map(l => l.replace(STAMP, "")).join("\n");
+function reattach(orig, edited) {
+  const o = orig.split("\n"), e = edited.split("\n");
+  if (o.length !== e.length) return edited;
+  return o.map((ol, i) => { const m = STAMP.exec(ol); return m && e[i].trim() ? m[0] + e[i] : e[i]; }).join("\n");
+}
+function lrc(song) {
+  const out = [];
+  if (song.title) out.push(`[ti:${song.title}]`);
+  if (song.artist) out.push(`[ar:${song.artist}]`);
+  out.push("[by:Gaanlipi]");
+  for (const l of song.doc.split("\n")) {
+    const m = STAMP.exec(l);
+    out.push(m ? `[${m[1].padStart(2, "0")}:${m[2]}.00] ` + l.slice(m[0].length) : l);
+  }
+  return out.join("\n");
+}
+function shareText(song, withTimes) {
+  const head = [song.title, song.artist].filter(Boolean).join(" — ");
+  return (head ? head + "\n\n" : "") + (withTimes ? song.doc : plain(song.doc));
+}
+const fileName = song => ((song.title || "Gaanlipi").replace(/[\\/:*?"<>|#&'%]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60) || "Gaanlipi");
+const displayTitle = s => s.title || "নাম জানা নেই";
+
+// ---------- Gemini ----------
+class GErr extends Error { constructor(m, code = 0) { super(m); this.code = code; } }
+
+function buildPrompt(mode, hint) {
+  const rule = {
+    BANGLA: 'Write every line in Bengali script (বাংলা হরফ) using standard Bangla spelling. If the song is in another language, write it in that language\'s own script. Leave the "roman" field empty.',
+    BANGLISH: 'Write every line in Latin letters (Banglish / romanised Bangla), spelled the way Bangladeshi people usually type it, e.g. "Amar sonar Bangla". Put it in the "text" field and leave the "roman" field empty.',
+    BOTH: 'Write every line in Bengali script (বাংলা হরফ) in the "text" field, and the same line in Latin letters (Banglish, as Bangladeshi people usually type it) in the "roman" field.'
+  }[mode];
+  const extra = hint ? `\nExtra information from the user about this song (use it to get names and words right): ${hint}` : "";
+  return `You are an expert transcriber of Bangla songs (Bangladeshi and West Bengal music, including nasheed, folk, baul, band, modern and film songs).
+Listen carefully to the singing in this recording and write down the complete lyrics exactly as they are sung.
+
+Rules:
+- Write only words that are actually sung. Do not translate, summarise, explain or add anything.
+- Keep every repetition: if the chorus is sung four times, write it four times.
+- Skip purely instrumental parts and spoken intros that are not part of the song, but keep spoken lines that are part of the song.
+- If lyrics are shown on screen in the video, use them to correct the spelling, but still follow what is actually sung.
+- One line per sung phrase, roughly as it would appear in a printed lyric sheet.
+- If a word is unclear, write your best guess followed by (?).
+- For each line, "time" is when the line starts in the recording, formatted mm:ss (for example 01:07).
+- "title" and "artist": the song name and singer if you can tell them from the video, the audio, or the information below; otherwise an empty string. Write them in Bangla script when the song is Bangla.
+- ${rule}${extra}`;
+}
+function schema(mode) {
+  const req = ["time", "text"]; if (mode === "BOTH") req.push("roman");
+  return {
+    type: "OBJECT",
+    properties: {
+      title: { type: "STRING" }, artist: { type: "STRING" },
+      lines: { type: "ARRAY", items: { type: "OBJECT",
+        properties: { time: { type: "STRING" }, text: { type: "STRING" }, roman: { type: "STRING" } },
+        required: req, propertyOrdering: ["time", "text", "roman"] } }
+    },
+    required: ["title", "artist", "lines"], propertyOrdering: ["title", "artist", "lines"]
+  };
+}
+
+async function api(method, path, key, body, signal) {
+  let r;
+  try {
+    r = await fetch(BASE + path, {
+      method, signal,
+      headers: Object.assign({ "x-goog-api-key": key }, body ? { "content-type": "application/json" } : {}),
+      body: body ? JSON.stringify(body) : undefined
+    });
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+    throw new GErr(navigator.onLine === false ? "ইন্টারনেট সংযোগ নেই।" : "নেটওয়ার্কে সমস্যা হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করো।");
+  }
+  const txt = await r.text();
+  if (!r.ok) throw httpErr(r.status, txt);
+  return JSON.parse(txt);
+}
+function httpErr(code, body) {
+  let msg = ""; try { msg = JSON.parse(body).error.message || ""; } catch {}
+  const low = msg.toLowerCase();
+  let b;
+  if (low.includes("api key not valid") || low.includes("api_key_invalid") || (code === 400 && low.includes("api key"))) b = "API key ঠিক নেই। সেটিংসে গিয়ে সঠিক key বসাও।";
+  else if (code === 403 && /private|unlisted|video/.test(low)) b = "এই ভিডিওটা খোলা যাচ্ছে না। শুধু পাবলিক ভিডিও কাজ করে (প্রাইভেট বা আনলিস্টেড না)।";
+  else if (code === 403) b = "অনুমতি নেই (403)। API key-টা ঠিক আছে কিনা দেখো।\n" + msg;
+  else if (code === 404) b = "মডেল পাওয়া যায়নি।";
+  else if (code === 429) b = "আজকের ফ্রি সীমা শেষ বা খুব দ্রুত অনেকবার চেষ্টা হয়েছে। এক মিনিট পরে আবার চেষ্টা করো। (ফ্রিতে দিনে মোট ৮ ঘণ্টা পর্যন্ত ইউটিউব ভিডিও চলে।)";
+  else if (code === 400 && /youtube|file_uri|uri/.test(low)) b = "এই ইউটিউব লিংকটা Gemini খুলতে পারেনি। লিংক ঠিক আছে কিনা আর ভিডিওটা পাবলিক কিনা দেখো।\n" + msg;
+  else if (code === 400 && /too long|token/.test(low)) b = "ভিডিওটা খুব লম্বা। ছোট গান বা অডিও ফাইল দিয়ে চেষ্টা করো।\n" + msg;
+  else if (code >= 500) b = `Gemini সার্ভারে সমস্যা হচ্ছে (${code})। একটু পরে আবার চেষ্টা করো।`;
+  else b = `সমস্যা হয়েছে (${code})। ${msg}`;
+  return new GErr(b, code);
+}
+
+async function listModels(key) {
+  const out = []; let tok = "";
+  do {
+    const j = await api("GET", "/v1beta/models?pageSize=200" + (tok ? "&pageToken=" + tok : ""), key);
+    for (const m of j.models || []) {
+      const id = (m.name || "").replace(/^models\//, "");
+      if ((m.supportedGenerationMethods || []).includes("generateContent") && id.startsWith("gemini") &&
+          !["tts", "image", "live", "embedding", "robotics", "audio", "computer"].some(w => id.includes(w))) out.push(id);
+    }
+    tok = j.nextPageToken || "";
+  } while (tok);
+  return out;
+}
+function bestFlash(models) {
+  let best = null, bv = -1;
+  for (const id of models) { const m = /^gemini-(\d+(?:\.\d+)?)-flash$/.exec(id); if (m && +m[1] > bv) { bv = +m[1]; best = id; } }
+  return best || models.find(m => m === DEFAULT_MODEL) || models.find(m => m.includes("flash") && !m.includes("lite")) || models[0] || null;
+}
+
+function parse(json, model) {
+  const c = (json.candidates || [])[0];
+  if (!c) {
+    const br = json.promptFeedback && json.promptFeedback.blockReason;
+    throw new GErr(br ? `Gemini এই ভিডিওটা প্রসেস করতে রাজি হয়নি (${br})।` : "Gemini কোনো উত্তর দেয়নি। আবার চেষ্টা করো।");
+  }
+  const text = ((c.content && c.content.parts) || []).filter(p => !p.thought).map(p => p.text || "").join("").trim();
+  if (!text) {
+    throw new GErr({
+      RECITATION: "Gemini এই গানের লিরিক্স লিখতে রাজি হয়নি (কপিরাইটের কারণে)। নিজের গানের অডিও ফাইল দিয়ে চেষ্টা করে দেখো।",
+      SAFETY: "Gemini নিরাপত্তার কারণে এই গানটা আটকে দিয়েছে।",
+      MAX_TOKENS: "গানটা খুব লম্বা, পুরোটা লেখা গেল না।"
+    }[c.finishReason] || `Gemini ফাঁকা উত্তর দিয়েছে (${c.finishReason || ""})। আবার চেষ্টা করো।`);
+  }
+  let obj;
+  try { obj = JSON.parse(text.replace(/^```(?:json)?/, "").replace(/```$/, "").trim()); }
+  catch { return { title: "", artist: "", lines: text.split("\n").filter(s => s.trim()).map(s => ({ time: "", text: s.trim(), roman: "" })), model }; }
+  const lines = (obj.lines || []).map(l => ({ time: normTime(l.time), text: String(l.text || "").trim(), roman: String(l.roman || "").trim() })).filter(l => l.text);
+  if (!lines.length) throw new GErr("এই গানে কোনো কথা খুঁজে পাওয়া যায়নি। হয়তো এটা শুধু বাজনা?");
+  return { title: String(obj.title || "").trim(), artist: String(obj.artist || "").trim(), lines, model };
+}
+
+const toB64 = file => new Promise((res, rej) => {
+  const fr = new FileReader();
+  fr.onload = () => res(String(fr.result).split(",")[1]);
+  fr.onerror = () => rej(new GErr("ফাইলটা পড়া গেল না।"));
+  fr.readAsDataURL(file);
+});
+
+async function uploadFile(key, file, signal) {
+  const mime = file.type || "audio/mpeg";
+  let r;
+  try {
+    r = await fetch(BASE + "/upload/v1beta/files", {
+      method: "POST", signal,
+      headers: { "x-goog-api-key": key, "X-Goog-Upload-Protocol": "resumable", "X-Goog-Upload-Command": "start",
+        "X-Goog-Upload-Header-Content-Length": String(file.size), "X-Goog-Upload-Header-Content-Type": mime, "content-type": "application/json" },
+      body: JSON.stringify({ file: { display_name: file.name.slice(0, 100) } })
+    });
+  } catch (e) { if (e.name === "AbortError") throw e; throw new GErr("ফাইল আপলোড শুরু করা গেল না।"); }
+  if (!r.ok) throw httpErr(r.status, await r.text());
+  const url = r.headers.get("x-goog-upload-url");
+  if (!url) throw new GErr("এত বড় ফাইল ওয়েব থেকে পাঠানো যাচ্ছে না। ১৫ MB-এর ছোট MP3 দাও, বা Android অ্যাপটা ব্যবহার করো।");
+  const up = await fetch(url, { method: "POST", signal, headers: { "X-Goog-Upload-Offset": "0", "X-Goog-Upload-Command": "upload, finalize" }, body: file });
+  if (!up.ok) throw httpErr(up.status, await up.text());
+  let f = (await up.json()).file;
+  for (let i = 0; f.state === "PROCESSING" && i < 60; i++) {
+    setStage("ফাইল তৈরি হচ্ছে…");
+    await new Promise(z => setTimeout(z, 3000));
+    f = await api("GET", "/v1beta/" + f.name, key, null, signal);
+  }
+  if (f.state === "FAILED") throw new GErr("Gemini ফাইলটা পড়তে পারেনি। অন্য ফাইল দিয়ে চেষ্টা করো।");
+  return { mime, uri: f.uri };
+}
+
+async function transcribe(key, model, source, mode, hint, signal) {
+  let media;
+  if (source.youtube) media = { file_data: { file_uri: source.youtube } };
+  else if (source.file.size <= INLINE_LIMIT) {
+    setStage("ফাইল পড়ছি…");
+    media = { inline_data: { mime_type: source.file.type || "audio/mpeg", data: await toB64(source.file) } };
+  } else {
+    setStage("ফাইল আপলোড হচ্ছে…");
+    const u = await uploadFile(key, source.file, signal);
+    media = { file_data: { mime_type: u.mime, file_uri: u.uri } };
+  }
+  const body = {
+    contents: [{ role: "user", parts: [media, { text: buildPrompt(mode, hint) }] }],
+    generationConfig: { responseMimeType: "application/json", responseSchema: schema(mode) }
+  };
+  setStage("গান শুনছি আর লিখছি…\n৩–৫ মিনিটের গানে সাধারণত ১–২ মিনিট লাগে।");
+  const chosen = model || DEFAULT_MODEL;
+  try {
+    return parse(await api("POST", `/v1beta/models/${chosen}:generateContent`, key, body, signal), chosen);
+  } catch (e) {
+    if (e.code !== 404) throw e;
+    const fb = bestFlash(await listModels(key));
+    if (!fb || fb === chosen) throw new GErr("কোনো ব্যবহারযোগ্য Gemini মডেল পাওয়া যায়নি। সেটিংসে মডেল বদলে দেখো।");
+    setStage(`মডেল বদলে (${fb}) আবার চেষ্টা করছি…`);
+    return parse(await api("POST", `/v1beta/models/${fb}:generateContent`, key, body, signal), fb);
+  }
+}
+
+// ---------- UI state ----------
+let mode = store.get("mode", "BANGLA");
+let picked = null, info = null, ctrl = null, timer = null, current = null, infoSeq = 0;
+
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1800); }
+function setStage(t) { $("stage").textContent = t; }
+function showErr(t) { $("err").textContent = t; $("err").classList.toggle("hidden", !t); }
+const fmtDate = t => new Date(t).toLocaleString("bn-BD", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+
+function go(view, push = true) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === "v-" + view));
+  if (view === "home") renderHome();
+  if (view === "history") renderHistory();
+  if (view === "settings") renderSettings();
+  if (push) { const h = view === "home" ? "" : "#" + (view === "result" && current ? "song-" + current.id : view); if (location.hash !== h) history_push(h); }
+  window.scrollTo(0, 0);
+}
+function history_push(h) { try { window.history.pushState(null, "", h || location.pathname + location.search); } catch {} }
+function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith("song-")) { const s = history.find(x => String(x.id) === h.slice(5)); if (s) { openSong(s, false); return; } }
+  go(["history", "settings"].includes(h) ? h : "home", false);
+}
+window.addEventListener("popstate", route);
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+// ---------- home ----------
+function songCard(s) {
+  const first = plain(s.doc).split("\n").find(l => l.trim()) || "";
+  return `<button class="song" data-id="${esc(s.id)}"><b>${esc(displayTitle(s))}</b><span>${esc([s.artist, fmtDate(s.createdAt)].filter(Boolean).join(" · "))}</span><span>${esc(first)}</span></button>`;
+}
+function bindCards(root) { root.querySelectorAll(".song").forEach(b => b.addEventListener("click", () => { const s = history.find(x => String(x.id) === b.dataset.id); if (s) openSong(s); })); }
+function renderHome() {
+  $("needKey").classList.toggle("hidden", !!store.get("key", ""));
+  const r = history.slice(0, 3);
+  $("recentWrap").classList.toggle("hidden", !r.length);
+  $("recent").innerHTML = r.map(songCard).join(""); bindCards($("recent"));
+  updateStart();
+}
+function updateStart() {
+  const v = $("link").value.trim(), id = videoId(v);
+  $("linkBad").classList.toggle("hidden", !v || !!id);
+  $("start").disabled = !!ctrl || (!id && !picked);
+}
+async function onLink() {
+  const v = $("link").value.trim(), id = videoId(v);
+  info = null; $("linkInfo").classList.add("hidden");
+  if (id && picked) clearPick();
+  updateStart();
+  if (!id) return;
+  const seq = ++infoSeq, i = await ytInfo(id);
+  if (seq !== infoSeq || !i) return;
+  info = i; $("liT").textContent = i.title; $("liS").textContent = i.channel; $("linkInfo").classList.remove("hidden");
+}
+$("link").addEventListener("input", onLink);
+$("paste").addEventListener("click", async () => {
+  try { const t = await navigator.clipboard.readText(); if (!t.trim()) return toast("ক্লিপবোর্ড ফাঁকা"); $("link").value = t.trim(); onLink(); }
+  catch { $("link").focus(); toast("লম্বা চাপ দিয়ে Paste করো"); }
+});
+$("pick").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", () => {
+  const f = $("file").files[0]; if (!f) return;
+  if (f.size > 100 * 1024 * 1024) { showErr("ফাইলটা অনেক বড় (১০০ MB-এর বেশি)। শুধু অডিও (MP3) দিয়ে চেষ্টা করো।"); return; }
+  picked = f; $("link").value = ""; info = null; $("linkInfo").classList.add("hidden");
+  $("fiT").textContent = f.name; $("fiS").textContent = (f.size / 1048576).toFixed(1) + " MB";
+  $("fileInfo").classList.remove("hidden"); $("pick").classList.add("hidden"); showErr(""); updateStart();
+});
+function clearPick() { picked = null; $("file").value = ""; $("fileInfo").classList.add("hidden"); $("pick").classList.remove("hidden"); updateStart(); }
+$("unpick").addEventListener("click", clearPick);
+function paintModes() { document.querySelectorAll("#modes .chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.mode === mode))); }
+document.querySelectorAll("#modes .chip").forEach(c => c.addEventListener("click", () => { mode = c.dataset.mode; store.set("mode", mode); paintModes(); }));
+paintModes();
+
+async function start() {
+  if (ctrl) return;
+  const key = store.get("key", "");
+  if (!key) { go("settings"); $("keyStatus").textContent = "আগে এখানে Gemini API key বসাও। (ফ্রিতে পাওয়া যায়, নিচে কীভাবে নেবে লেখা আছে।)"; return; }
+  const id = videoId($("link").value);
+  if (!id && !picked) return showErr("একটা ইউটিউব লিংক দাও, অথবা একটা গানের ফাইল বেছে নাও।");
+  showErr("");
+  const hint = [$("hint").value.trim(), info ? `YouTube title: "${info.title}", channel: "${info.channel}"` : ""].filter(Boolean).join(". ");
+  const source = picked ? { file: picked } : { youtube: watchUrl(id) };
+  const label = picked ? picked.name : watchUrl(id);
+  const modeNow = mode, infoNow = info, fileNow = picked;
+  ctrl = new AbortController();
+  $("prog").classList.remove("hidden"); setStage("শুরু করছি…"); updateStart();
+  const t0 = Date.now();
+  timer = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); $("elapsed").textContent = bn(Math.floor(s / 60)) + ":" + bn(String(s % 60).padStart(2, "0")); }, 1000);
+  try {
+    const r = await transcribe(key, store.get("model", DEFAULT_MODEL), source, modeNow, hint, ctrl.signal);
+    if (r.model !== store.get("model", DEFAULT_MODEL)) store.set("model", r.model);
+    const song = {
+      id: Date.now(), title: r.title || (infoNow && infoNow.title) || (fileNow ? fileNow.name.replace(/\.[^.]+$/, "") : ""),
+      artist: r.artist, source: label, doc: docFrom(r.lines), mode: modeNow, model: r.model, createdAt: Date.now()
+    };
+    history.unshift(song); saveHistory();
+    $("link").value = ""; $("hint").value = ""; info = null; $("linkInfo").classList.add("hidden"); if (picked) clearPick();
+    openSong(song);
+  } catch (e) {
+    if (e.name !== "AbortError") showErr(e instanceof GErr ? e.message : "সমস্যা হয়েছে: " + (e.message || e));
+  } finally {
+    clearInterval(timer); ctrl = null; $("prog").classList.add("hidden"); $("elapsed").textContent = ""; updateStart();
+  }
+}
+$("start").addEventListener("click", start);
+$("cancel").addEventListener("click", () => ctrl && ctrl.abort());
+
+// ---------- result ----------
+function openSong(s, push = true) { current = s; $("showBox").classList.remove("hidden"); $("editBox").classList.add("hidden"); renderSong(); go("result", push); }
+function renderSong() {
+  const s = current, ht = hasTimes(s.doc), wt = ht && store.get("times", true);
+  $("rTitle").textContent = displayTitle(s);
+  $("rArtist").textContent = s.artist; $("rArtist").classList.toggle("hidden", !s.artist);
+  $("timesWrap").classList.toggle("hidden", !ht); $("times").checked = wt;
+  $("dlLrc").classList.toggle("hidden", !ht);
+  $("lyr").innerHTML = s.doc.split("\n").map(l => {
+    const m = STAMP.exec(l), txt = m ? l.slice(m[0].length) : l;
+    const tm = m && wt ? `<span class="tm">${esc(m[1].padStart(2, "0") + ":" + m[2])}</span>` : "";
+    return `<div class="ln">${tm}<span>${esc(txt) || "&nbsp;"}</span></div>`;
+  }).join("");
+  $("redo").classList.toggle("hidden", !videoId(s.source));
+  $("meta").textContent = [s.source, fmtDate(s.createdAt), s.model].filter(Boolean).join(" · ");
+  document.title = displayTitle(s) + " · গানলিপি";
+}
+const withTimes = () => hasTimes(current.doc) && $("times").checked;
+$("times").addEventListener("change", () => { store.set("times", $("times").checked); renderSong(); });
+$("copy").addEventListener("click", async () => {
+  const t = shareText(current, withTimes());
+  try { await navigator.clipboard.writeText(t); toast("কপি হয়েছে"); }
+  catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("কপি হয়েছে"); } catch { toast("কপি করা গেল না"); } ta.remove(); }
+});
+$("share").addEventListener("click", async () => {
+  const t = shareText(current, withTimes());
+  if (navigator.share) { try { await navigator.share({ title: displayTitle(current), text: t }); } catch {} }
+  else { try { await navigator.clipboard.writeText(t); toast("শেয়ার নেই, তাই কপি করে দিলাম"); } catch {} }
+});
+function download(name, text) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("ডাউনলোড হচ্ছে");
+}
+$("dlTxt").addEventListener("click", () => download(fileName(current) + ".txt", shareText(current, withTimes())));
+$("dlLrc").addEventListener("click", () => download(fileName(current) + ".lrc", lrc(current)));
+$("edit").addEventListener("click", () => {
+  const wt = withTimes();
+  $("eTitle").value = current.title; $("eArtist").value = current.artist;
+  $("eText").value = wt ? current.doc : plain(current.doc); $("eText").dataset.wt = wt ? "1" : "";
+  $("eHelp").classList.toggle("hidden", !wt);
+  $("showBox").classList.add("hidden"); $("editBox").classList.remove("hidden"); window.scrollTo(0, 0);
+});
+$("eCancel").addEventListener("click", () => { $("editBox").classList.add("hidden"); $("showBox").classList.remove("hidden"); });
+$("eSave").addEventListener("click", () => {
+  const t = $("eText").value.replace(/\s+$/, "");
+  current.title = $("eTitle").value.trim(); current.artist = $("eArtist").value.trim();
+  current.doc = $("eText").dataset.wt ? t : reattach(current.doc, t);
+  saveHistory(); $("editBox").classList.add("hidden"); $("showBox").classList.remove("hidden"); renderSong(); toast("সেভ হয়েছে");
+});
+$("redo").addEventListener("click", () => {
+  $("link").value = current.source; mode = current.mode; store.set("mode", mode); paintModes();
+  go("home"); onLink();
+});
+$("del").addEventListener("click", () => {
+  const d = document.createElement("div"); d.className = "dlg";
+  d.innerHTML = `<div><h2 style="margin-top:0">মুছে ফেলবে?</h2><p>"${esc(displayTitle(current))}" তালিকা থেকে মুছে যাবে।</p><div class="row" style="justify-content:flex-end"><button class="btn" data-n>না</button><button class="btn solid" data-y>মুছে ফেলো</button></div></div>`;
+  document.body.appendChild(d);
+  d.querySelector("[data-n]").onclick = () => d.remove();
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  d.querySelector("[data-y]").onclick = () => { history = history.filter(x => x.id !== current.id); saveHistory(); d.remove(); go("history"); };
+});
+
+// ---------- history ----------
+function renderHistory() {
+  const q = $("search").value.trim().toLowerCase();
+  const list = q ? history.filter(s => (s.title + " " + s.artist + " " + s.doc).toLowerCase().includes(q)) : history;
+  $("hist").innerHTML = list.map(songCard).join(""); bindCards($("hist"));
+  $("histEmpty").classList.toggle("hidden", list.length > 0);
+  $("histEmpty").textContent = history.length ? "কিছু পাওয়া যায়নি।" : "এখনো কোনো গান লেখা হয়নি।";
+}
+$("search").addEventListener("input", renderHistory);
+
+// ---------- settings ----------
+let models = [];
+function renderSettings() {
+  $("key").value = store.get("key", "");
+  const cur = store.get("model", DEFAULT_MODEL);
+  const opts = [...new Set([DEFAULT_MODEL, cur, ...models])];
+  $("model").innerHTML = opts.map(m => `<option value="${esc(m)}"${m === cur ? " selected" : ""}>${esc(m)}</option>`).join("");
+}
+$("showKey").addEventListener("click", () => { const k = $("key"); k.type = k.type === "password" ? "text" : "password"; $("showKey").textContent = k.type === "password" ? "দেখাও" : "লুকাও"; });
+$("saveKey").addEventListener("click", () => { store.set("key", $("key").value.trim()); $("keyStatus").textContent = ""; toast("সেভ হয়েছে"); });
+$("testKey").addEventListener("click", async () => {
+  const k = $("key").value.trim(); if (!k) return;
+  store.set("key", k); $("keyStatus").textContent = "পরীক্ষা করছি…"; $("testKey").disabled = true;
+  try { models = await listModels(k); $("keyStatus").textContent = `✅ Key ঠিক আছে। ${bn(models.length)}টা মডেল পাওয়া গেছে।`; renderSettings(); }
+  catch (e) { $("keyStatus").textContent = "❌ " + (e.message || e); }
+  $("testKey").disabled = false;
+});
+$("model").addEventListener("change", () => { store.set("model", $("model").value); toast("মডেল বদলানো হয়েছে"); });
+
+// ---------- start-up: shared links (installed app share target) or ?v= ----------
+const qs = new URLSearchParams(location.search);
+const shared = [qs.get("url"), qs.get("text"), qs.get("title"), qs.get("v")].filter(Boolean).join(" ");
+route();
+if (shared && videoId(shared)) {
+  try { window.history.replaceState(null, "", location.pathname); } catch {}
+  go("home");
+  $("link").value = watchUrl(videoId(shared)); onLink();
+  if (store.get("key", "")) start();
+}
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
