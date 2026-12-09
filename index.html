@@ -182,6 +182,15 @@ svg{display:block}
 .act .icon{color:var(--pri)}
 .act:disabled{opacity:.4;cursor:default}
 .switch{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;cursor:pointer}
+.lhead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;background:var(--fill);border-radius:12px;padding:3px;gap:3px;flex:1;max-width:240px}
+.seg2 button{border:0;background:transparent;border-radius:9px;min-height:36px;font-weight:700;font-size:13px;color:var(--soft);padding:4px 8px}
+.seg2 button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.tsw{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:700;font-size:13px;cursor:pointer;color:var(--soft)}
+.lyr .stz{margin-bottom:22px}
+.lyr .stz:last-child{margin-bottom:0}
+.lyr .stz .ln{display:block}
+.vnote{font:12px/1.5 var(--ui);color:var(--soft);margin:0 0 12px}
 .tg{width:48px;height:28px;appearance:none;-webkit-appearance:none;background:var(--line);border-radius:14px;position:relative;margin:0;transition:background .2s;cursor:pointer;flex:none}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .tg:checked{background:var(--pri)}.tg:checked::after{transform:translateX(20px)}
@@ -210,7 +219,7 @@ svg{display:block}
 .lyrcard{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
 body.lock #s-result.on{padding-bottom:calc(82px + var(--sab))}
 body.lock .lyrcard{height:var(--lyrh,70vh);display:flex;flex-direction:column}
-body.lock .switch{flex:none}
+body.lock .lhead{flex:none}
 .lscroll{position:relative}
 body.lock .lscroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .lfoot{padding:4px 16px 18px}
@@ -247,7 +256,12 @@ textarea.input{min-height:340px;font:17px/1.8 var(--bn);resize:vertical}
       <button class="act" id="edit"><svg class="icon" viewBox="0 0 24 24"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Edit</button>
     </div>
     <div class="lyrcard">
-      <label class="switch" id="timesWrap">Show timings <input type="checkbox" class="tg" id="times"></label>
+      <div class="lhead">
+        <div class="seg2" id="viewSeg" role="group" aria-label="Lyrics version">
+          <button data-v="sung" aria-pressed="true">As Sung</button><button data-v="verses" aria-pressed="false">Verses</button>
+        </div>
+        <label class="tsw" id="timesWrap"><span>Timings</span><input type="checkbox" class="tg" id="times"></label>
+      </div>
       <div class="lscroll" id="lscroll">
         <div class="lyr" id="lyr"></div>
         <div class="lfoot">
@@ -421,7 +435,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
   <div class="sec">About</div>
   <div class="group"><div class="cell about">
     The link or file is sent to Google Gemini so it can listen to the song. Your key and your songs are kept only in this browser. Only public YouTube videos work. Lyrics of other people's songs are for personal use; publishing them may break copyright.
-    <div style="margin-top:8px"><b>Gaanlipi Web 3.0</b></div>
+    <div style="margin-top:8px"><b>Gaanlipi Web 3.1</b></div>
   </div></div>
 </section>
 </div>
@@ -874,34 +888,106 @@ $("cancel").addEventListener("click", () => ctrl && ctrl.abort());
 
 // ---------- result ----------
 function openSong(s, push = true) { current = s; $("lscroll").scrollTop = 0; $("showBox").classList.remove("hidden"); $("editBox").classList.add("hidden"); renderSong(); show("result", push); setupPlayer(s); }
+// ----- "Verses": a lyric-sheet version with the repeats taken out -----
+const normKey = x => x.toLowerCase().replace(/\(\?\)/g, "").replace(/[\s\p{P}\p{S}।]+/gu, "");
+function units(doc) {
+  // one unit = the line(s) sung at one moment (Bangla + Banglish share a timestamp in "Both")
+  const out = []; let brk = false;
+  for (const raw of doc.split("\n")) {
+    const m = STAMP.exec(raw), t = m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : null;
+    const txt = (m ? raw.slice(m[0].length) : raw).trim();
+    if (!txt) { brk = true; continue; }
+    const last = out[out.length - 1];
+    if (last && t !== null && last.t === t && !brk) last.lines.push(txt);
+    else out.push({ t, lines: [txt], brk });
+    brk = false;
+  }
+  out.forEach(u => u.key = u.lines.map(normKey).join("|"));
+  return out;
+}
+function verses(doc) {
+  const us = units(doc);
+  // 1) fold back-to-back repeats: A B A B A B C  ->  A B C
+  for (let changed = true; changed;) {
+    changed = false;
+    search: for (let L = Math.floor(us.length / 2); L >= 1; L--) {
+      for (let i = 0; i + 2 * L <= us.length; i++) {
+        let same = true;
+        for (let k = 0; k < L; k++) if (us[i + k].key !== us[i + L + k].key || us[i + L + k].brk) { same = false; break; }
+        if (same) { us.splice(i + L, L); changed = true; break search; }
+      }
+    }
+  }
+  // 2) split into stanzas at long pauses (or blank lines you typed in Edit)
+  const gaps = [];
+  for (let i = 1; i < us.length; i++) if (us[i].t !== null && us[i - 1].t !== null && us[i].t > us[i - 1].t) gaps.push(us[i].t - us[i - 1].t);
+  const med = gaps.length ? gaps.slice().sort((a, b) => a - b)[Math.floor(gaps.length / 2)] : 0;
+  const limit = Math.max(7, med * 1.8);
+  const stanzas = [];
+  us.forEach((u, i) => {
+    const prev = us[i - 1];
+    const split = !prev || u.brk || (u.t !== null && prev.t !== null && u.t - prev.t > limit) || (prev.t !== null && u.t !== null && u.t < prev.t);
+    if (split) stanzas.push([u]); else stanzas[stanzas.length - 1].push(u);
+  });
+  // 3) a stanza made only of lines already printed (e.g. the chorus coming back) is left out
+  const seen = new Set();
+  return stanzas.filter(st => {
+    const fresh = st.some(u => !seen.has(u.key));
+    st.forEach(u => seen.add(u.key));
+    return fresh;
+  });
+}
+const versesText = doc => verses(doc).map(st => st.map(u => u.lines.join("\n")).join("\n")).join("\n\n");
+let view = store.get("view", "sung");
 function renderSong() {
   const s = current, ht = hasTimes(s.doc), wt = ht && store.get("times", true);
   $("rTitle").textContent = displayTitle(s); $("rArt").textContent = initial(s);
   $("rArtist").textContent = s.artist; $("rArtist").classList.toggle("hidden", !s.artist);
   $("rFolderName").textContent = pathName(validFolder(s.folder));
   $("rFav").classList.toggle("on", !!s.fav); $("rFavLabel").textContent = s.fav ? "Favorite" : "Add to Favorites";
-  $("timesWrap").classList.toggle("hidden", !ht); $("times").checked = wt;
+  document.querySelectorAll("#viewSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
+  $("timesWrap").classList.toggle("hidden", !ht || view === "verses"); $("times").checked = wt;
   $("dlLrc").disabled = !ht;
-  $("lyr").innerHTML = s.doc.split("\n").map(l => {
-    const m = STAMP.exec(l), txt = m ? l.slice(m[0].length) : l;
-    const tm = m && wt ? `<span class="tm">${esc(m[1].padStart(2, "0") + ":" + m[2])}</span>` : "";
-    const dt = m ? ` data-t="${parseInt(m[1], 10) * 60 + parseInt(m[2], 10)}"` : "";
-    return `<div class="ln"${dt}>${tm}<span>${esc(txt) || "&nbsp;"}</span></div>`;
-  }).join("");
+  // every distinct line gets a short id so the player can light it up in either view
+  const ids = new Map(); const kid = k => { if (!ids.has(k)) ids.set(k, "k" + ids.size); return ids.get(k); };
+  timeline = units(s.doc).filter(u => u.t !== null).map(u => ({ t: u.t, k: kid(u.key) }));
+  if (view === "verses") {
+    const vs = verses(s.doc), total = units(s.doc).length, kept = vs.reduce((n, st) => n + st.length, 0);
+    $("lyr").innerHTML = `<p class="vnote">${kept < total ? `Repeats removed: ${total - kept} line${total - kept === 1 ? "" : "s"} hidden. Switch to As Sung to see them.` : "No repeated lines in this song."}</p>` +
+      vs.map(st => `<div class="stz">${st.map(u => u.lines.map(l =>
+        `<div class="ln" data-k="${kid(u.key)}"${u.t !== null ? ` data-t="${u.t}"` : ""}><span>${esc(l)}</span></div>`).join("")).join("")}</div>`).join("");
+  } else {
+    $("lyr").innerHTML = s.doc.split("\n").map(l => {
+      const m = STAMP.exec(l), txt = m ? l.slice(m[0].length) : l;
+      const tm = m && wt ? `<span class="tm">${esc(m[1].padStart(2, "0") + ":" + m[2])}</span>` : "";
+      const dt = m ? ` data-t="${parseInt(m[1], 10) * 60 + parseInt(m[2], 10)}"` : "";
+      return `<div class="ln"${dt}>${tm}<span>${esc(txt) || "&nbsp;"}</span></div>`;
+    }).join("");
+  }
   $("redo").classList.toggle("hidden", !videoId(s.source));
   $("syncHint").classList.toggle("hidden", !ht);
   lastOn = null;
   $("meta").textContent = [s.source, fmtDate(s.createdAt), s.model].filter(Boolean).join(" · ");
 }
-const withTimes = () => hasTimes(current.doc) && $("times").checked;
+let timeline = [];
+document.querySelectorAll("#viewSeg button").forEach(b => b.addEventListener("click", () => {
+  view = b.dataset.v; store.set("view", view); renderSong(); $("lscroll").scrollTop = 0; lastOn = undefined;
+}));
+const withTimes = () => view === "sung" && hasTimes(current.doc) && $("times").checked;
+// text for Copy / Share / TXT follows the version on screen
+function viewText(song) {
+  if (view !== "verses") return shareText(song, withTimes());
+  const head = [song.title, song.artist].filter(Boolean).join(" — ");
+  return (head ? head + "\n\n" : "") + versesText(song.doc);
+}
 $("times").addEventListener("change", () => { store.set("times", $("times").checked); renderSong(); });
 $("copy").addEventListener("click", async () => {
-  const t = shareText(current, withTimes());
+  const t = viewText(current);
   try { await navigator.clipboard.writeText(t); toast("Copied"); }
   catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Copied"); } catch { toast("Couldn't copy"); } ta.remove(); }
 });
 $("share").addEventListener("click", async () => {
-  const t = shareText(current, withTimes());
+  const t = viewText(current);
   if (navigator.share) { try { await navigator.share({ title: displayTitle(current), text: t }); } catch {} }
   else { try { await navigator.clipboard.writeText(t); toast("Sharing isn't available, so it's copied"); } catch {} }
 });
@@ -911,7 +997,7 @@ function download(name, text) {
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Downloading");
 }
-$("dlTxt").addEventListener("click", () => download(fileName(current) + ".txt", shareText(current, withTimes())));
+$("dlTxt").addEventListener("click", () => download(fileName(current) + (view === "verses" ? " - verses.txt" : ".txt"), viewText(current)));
 $("dlLrc").addEventListener("click", () => download(fileName(current) + ".lrc", lrc(current)));
 $("edit").addEventListener("click", () => {
   const wt = withTimes();
@@ -1032,12 +1118,18 @@ function sync() {
   const lines = [...$("lyr").querySelectorAll(".ln[data-t]")];
   if (!lines.length) return;
   if (c.t > 0.5 || c.playing) $("lyr").classList.add("sync");
-  let on = null;
-  for (const l of lines) { if (+l.dataset.t <= c.t + 0.3) on = l.dataset.t; else break; }
-  if (on === lastOn) return;
-  lastOn = on;
-  let first = null;
-  for (const l of lines) { const hit = l.dataset.t === on; l.classList.toggle("on", hit); if (hit && !first) first = l; }
+  let on = null, first = null;
+  if (view === "verses") {
+    for (const u of timeline) { if (u.t <= c.t + 0.3) on = u.k; else break; }
+    if (on === lastOn) return;
+    lastOn = on;
+    for (const l of lines) { const hit = l.dataset.k === on; l.classList.toggle("on", hit); if (hit && !first) first = l; }
+  } else {
+    for (const l of lines) { if (+l.dataset.t <= c.t + 0.3) on = l.dataset.t; else break; }
+    if (on === lastOn) return;
+    lastOn = on;
+    for (const l of lines) { const hit = l.dataset.t === on; l.classList.toggle("on", hit); if (hit && !first) first = l; }
+  }
   if (first && c.playing && !$("showBox").classList.contains("hidden")) {
     const box = $("lscroll");
     const top = first.offsetTop - box.scrollTop, h = box.clientHeight;

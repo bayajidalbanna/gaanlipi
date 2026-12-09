@@ -1,6 +1,6 @@
 // Gaanlipi service worker: always tries the network first (skipping the browser's HTTP cache)
 // so updates show at once; the saved copy is only used when offline. Gemini calls are never touched.
-const CACHE = "gaanlipi-v9";
+const CACHE = "gaanlipi-v10";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
