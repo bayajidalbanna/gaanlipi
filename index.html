@@ -258,7 +258,7 @@ textarea.input{min-height:340px;font:17px/1.8 var(--bn);resize:vertical}
     <div class="lyrcard">
       <div class="lhead">
         <div class="seg2" id="viewSeg" role="group" aria-label="Lyrics version">
-          <button data-v="sung" aria-pressed="true">As Sung</button><button data-v="verses" aria-pressed="false">Verses</button>
+          <button data-v="sung" aria-pressed="true">As Sung</button><button data-v="verses" aria-pressed="false">Lyrics</button>
         </div>
         <label class="tsw" id="timesWrap"><span>Timings</span><input type="checkbox" class="tg" id="times"></label>
       </div>
@@ -435,7 +435,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
   <div class="sec">About</div>
   <div class="group"><div class="cell about">
     The link or file is sent to Google Gemini so it can listen to the song. Your key and your songs are kept only in this browser. Only public YouTube videos work. Lyrics of other people's songs are for personal use; publishing them may break copyright.
-    <div style="margin-top:8px"><b>Gaanlipi Web 3.1</b></div>
+    <div style="margin-top:8px"><b>Gaanlipi Web 3.2</b></div>
   </div></div>
 </section>
 </div>
@@ -953,9 +953,9 @@ function renderSong() {
   timeline = units(s.doc).filter(u => u.t !== null).map(u => ({ t: u.t, k: kid(u.key) }));
   if (view === "verses") {
     const vs = verses(s.doc), total = units(s.doc).length, kept = vs.reduce((n, st) => n + st.length, 0);
-    $("lyr").innerHTML = `<p class="vnote">${kept < total ? `Repeats removed: ${total - kept} line${total - kept === 1 ? "" : "s"} hidden. Switch to As Sung to see them.` : "No repeated lines in this song."}</p>` +
+    $("lyr").innerHTML = `<p class="vnote">${kept < total ? `Lyric sheet with repeats removed (${total - kept} line${total - kept === 1 ? "" : "s"}). Switch to As Sung to follow along with the song.` : "Lyric sheet. Switch to As Sung to follow along with the song."}</p>` +
       vs.map(st => `<div class="stz">${st.map(u => u.lines.map(l =>
-        `<div class="ln" data-k="${kid(u.key)}"${u.t !== null ? ` data-t="${u.t}"` : ""}><span>${esc(l)}</span></div>`).join("")).join("")}</div>`).join("");
+        `<div class="ln"><span>${esc(l)}</span></div>`).join("")).join("")}</div>`).join("");
   } else {
     $("lyr").innerHTML = s.doc.split("\n").map(l => {
       const m = STAMP.exec(l), txt = m ? l.slice(m[0].length) : l;
@@ -965,7 +965,8 @@ function renderSong() {
     }).join("");
   }
   $("redo").classList.toggle("hidden", !videoId(s.source));
-  $("syncHint").classList.toggle("hidden", !ht);
+  $("syncHint").classList.toggle("hidden", !ht || view === "verses");
+  $("lyr").classList.remove("sync");
   lastOn = null;
   $("meta").textContent = [s.source, fmtDate(s.createdAt), s.model].filter(Boolean).join(" · ");
 }
@@ -997,7 +998,7 @@ function download(name, text) {
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast("Downloading");
 }
-$("dlTxt").addEventListener("click", () => download(fileName(current) + (view === "verses" ? " - verses.txt" : ".txt"), viewText(current)));
+$("dlTxt").addEventListener("click", () => download(fileName(current) + (view === "verses" ? " - lyrics.txt" : ".txt"), viewText(current)));
 $("dlLrc").addEventListener("click", () => download(fileName(current) + ".lrc", lrc(current)));
 $("edit").addEventListener("click", () => {
   const wt = withTimes();
@@ -1119,12 +1120,7 @@ function sync() {
   if (!lines.length) return;
   if (c.t > 0.5 || c.playing) $("lyr").classList.add("sync");
   let on = null, first = null;
-  if (view === "verses") {
-    for (const u of timeline) { if (u.t <= c.t + 0.3) on = u.k; else break; }
-    if (on === lastOn) return;
-    lastOn = on;
-    for (const l of lines) { const hit = l.dataset.k === on; l.classList.toggle("on", hit); if (hit && !first) first = l; }
-  } else {
+  {
     for (const l of lines) { if (+l.dataset.t <= c.t + 0.3) on = l.dataset.t; else break; }
     if (on === lastOn) return;
     lastOn = on;
