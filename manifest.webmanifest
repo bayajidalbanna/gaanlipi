@@ -1,13 +1,13 @@
 {
-  "name": "গানলিপি · Gaanlipi",
-  "short_name": "গানলিপি",
-  "description": "ইউটিউব লিংক বা গানের ফাইল থেকে বাংলা গানের কথা লিখে দেয়।",
+  "name": "Gaanlipi",
+  "short_name": "Gaanlipi",
+  "description": "Turn any YouTube song into written lyrics. Made for Bangla songs.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FBF7F0",
   "theme_color": "#0E3B36",
-  "lang": "bn",
+  "lang": "en",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
