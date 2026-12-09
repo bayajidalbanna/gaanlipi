@@ -308,7 +308,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
   <div class="sec">About</div>
   <div class="group"><div class="cell about">
     The link or file is sent to Google Gemini so it can listen to the song. Your key and your songs are kept only in this browser. Only public YouTube videos work. Lyrics of other people's songs are for personal use; publishing them may break copyright.
-    <div style="margin-top:8px"><b>Gaanlipi Web 2.0</b></div>
+    <div style="margin-top:8px"><b>Gaanlipi Web 2.1</b></div>
   </div></div>
 </section>
 </div>
@@ -508,10 +508,20 @@ async function listModels(key) {
   } while (tok);
   return out;
 }
-function bestFlash(models) {
-  let best = null, bv = -1;
-  for (const id of models) { const m = /^gemini-(\d+(?:\.\d+)?)-flash$/.exec(id); if (m && +m[1] > bv) { bv = +m[1]; best = id; } }
-  return best || models.find(m => m === DEFAULT_MODEL) || models.find(m => m.includes("flash") && !m.includes("lite")) || models[0] || null;
+const sleep = (ms, signal) => new Promise((res, rej) => {
+  const t = setTimeout(res, ms);
+  if (signal) signal.addEventListener("abort", () => { clearTimeout(t); rej(new DOMException("Aborted", "AbortError")); }, { once: true });
+});
+// Backup models when the chosen one is busy: newest Flash first, then Flash-Lite.
+function rankModels(models) {
+  const score = id => {
+    const m = /^gemini-(\d+(?:\.\d+)?)-flash(-lite)?$/.exec(id);
+    if (m) return (m[2] ? 0 : 100) + parseFloat(m[1]);
+    if (id === "gemini-flash-latest") return 99;
+    if (id === "gemini-flash-lite-latest") return -1;
+    return null;
+  };
+  return models.filter(id => score(id) !== null).sort((a, b) => score(b) - score(a));
 }
 function parse(json, model) {
   const c = (json.candidates || [])[0];
@@ -582,15 +592,40 @@ async function transcribe(key, model, source, mode, hint, signal) {
   };
   setStage("A 3–5 minute song usually takes 1–2 minutes.", "Listening and writing…");
   const chosen = model || DEFAULT_MODEL;
-  try {
-    return parse(await api("POST", `/v1beta/models/${chosen}:generateContent`, key, body, signal), chosen);
-  } catch (e) {
-    if (e.code !== 404) throw e;
-    const fb = bestFlash(await listModels(key));
-    if (!fb || fb === chosen) throw new GErr("No usable Gemini model found. Try another model in Settings.");
-    setStage(`Switching to ${fb} and trying again…`);
-    return parse(await api("POST", `/v1beta/models/${fb}:generateContent`, key, body, signal), fb);
+  const order = [chosen], tried = new Set();
+  let addedBackups = false, lastErr = null, chosenGone = false;
+  for (let i = 0; i < order.length; i++) {
+    const m = order[i]; tried.add(m);
+    if (i > 0) setStage(`Gemini is busy, so I'm trying another model (${m})…`, "Listening and writing…");
+    for (let a = 0; a < 3; a++) {
+      try {
+        const r = parse(await api("POST", `/v1beta/models/${m}:generateContent`, key, body, signal), m);
+        r.persist = chosenGone; // only remember a new model when the old one no longer exists
+        return r;
+      } catch (e) {
+        if (e.name === "AbortError") throw e;
+        lastErr = e;
+        if (e.code === 404 && m === chosen) chosenGone = true;
+        const busy = e.code >= 500;
+        if (busy && a < 2) {
+          const wait = a === 0 ? 3 : 8;
+          setStage(`Gemini is busy right now. Trying again in ${wait} seconds… (${a + 2} of 3)`, "Server busy");
+          await sleep(wait * 1000, signal);
+          setStage("A 3–5 minute song usually takes 1–2 minutes.", "Listening and writing…");
+          continue;
+        }
+        if (!(busy || e.code === 404 || e.code === 429)) throw e; // bad key, private video etc.: no point retrying
+        break;
+      }
+    }
+    if (i === order.length - 1 && !addedBackups) {
+      addedBackups = true;
+      try { order.push(...rankModels(await listModels(key)).filter(x => !tried.has(x)).slice(0, 3)); } catch {}
+    }
   }
+  if (lastErr && lastErr.code >= 500) throw new GErr("Gemini is very busy right now. I tried 3 times and with other models too. Wait a minute or two and try again.", lastErr.code);
+  if (lastErr && lastErr.code === 404) throw new GErr("No usable Gemini model found. Try another model in Settings.");
+  throw lastErr || new GErr("Something went wrong. Please try again.");
 }
 
 // ---------- UI state ----------
@@ -697,7 +732,7 @@ async function start() {
   timer = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); $("elapsed").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000);
   try {
     const r = await transcribe(key, store.get("model", DEFAULT_MODEL), source, modeNow, hint, ctrl.signal);
-    if (r.model !== store.get("model", DEFAULT_MODEL)) store.set("model", r.model);
+    if (r.persist) store.set("model", r.model);
     const song = {
       id: Date.now(), title: r.title || (infoNow && infoNow.title) || (fileNow ? fileNow.name.replace(/\.[^.]+$/, "") : ""),
       artist: r.artist, source: label, doc: docFrom(r.lines), mode: modeNow, model: r.model, createdAt: Date.now()
