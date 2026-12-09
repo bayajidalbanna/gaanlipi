@@ -359,7 +359,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
   <div class="sec">About</div>
   <div class="group"><div class="cell about">
     The link or file is sent to Google Gemini so it can listen to the song. Your key and your songs are kept only in this browser. Only public YouTube videos work. Lyrics of other people's songs are for personal use; publishing them may break copyright.
-    <div style="margin-top:8px"><b>Gaanlipi Web 2.4</b></div>
+    <div style="margin-top:8px"><b>Gaanlipi Web 2.5</b></div>
   </div></div>
 </section>
 </div>
@@ -1001,6 +1001,42 @@ $("reattachFile").addEventListener("change", async () => {
   $("reattachFile").value = "";
   setupPlayer(current);
 });
+
+
+// ---------- swiping anywhere on the lyrics screen scrolls the lyrics ----------
+{
+  const box = () => $("lscroll");
+  const active = t => document.body.classList.contains("lock") && !t.closest("#lscroll, #nav, .scrim, input, textarea, select");
+  let y0 = null, last = 0, lastT = 0, vel = 0, moved = false, fling = 0;
+  const stopFling = () => { cancelAnimationFrame(fling); fling = 0; };
+  document.addEventListener("wheel", e => {
+    if (!active(e.target)) return;
+    e.preventDefault(); box().scrollTop += e.deltaY;
+  }, { passive: false });
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || !active(e.target)) { y0 = null; return; }
+    stopFling(); y0 = last = e.touches[0].clientY; lastT = performance.now(); vel = 0; moved = false;
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (y0 === null) return;
+    const y = e.touches[0].clientY, t = performance.now();
+    if (!moved && Math.abs(y - y0) < 6) return;
+    moved = true; e.preventDefault();
+    const dy = last - y; box().scrollTop += dy;
+    vel = dy / Math.max(1, t - lastT); last = y; lastT = t;
+  }, { passive: false });
+  document.addEventListener("touchend", () => {
+    if (y0 === null || !moved) { y0 = null; return; }
+    y0 = null;
+    let v = vel * 16, prev = performance.now();
+    const step = now => {
+      const dt = (now - prev) / 16; prev = now;
+      box().scrollTop += v * dt; v *= Math.pow(0.95, dt);
+      if (Math.abs(v) > 0.3) fling = requestAnimationFrame(step); else fling = 0;
+    };
+    if (Math.abs(v) > 1) fling = requestAnimationFrame(step);
+  }, { passive: true });
+}
 
 // ---------- library ----------
 function renderLibrary() {
