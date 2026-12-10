@@ -391,6 +391,7 @@ textarea.input{min-height:340px;font:17px/1.8 var(--bn);resize:vertical}
 select.input{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(135deg,var(--soft) 50%,transparent 50%);background-position:calc(100% - 22px) 23px,calc(100% - 16px) 23px;background-size:6px 6px;background-repeat:no-repeat;padding-right:40px}
 .about{font-size:14px;color:var(--soft);line-height:1.6}
 .about b{color:var(--ink)}
+html.native .webonly{display:none}
 </style>
 <section class="screen" id="s-settings">
   <div class="sec">Gemini API key</div>
@@ -427,15 +428,15 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
     <p class="note" style="margin:8px 0 0">Leave this on “gemini-flash-latest” unless something goes wrong. It always uses Google's newest Flash model. Tap Test Key to load the full list.</p>
   </div></div>
 
-  <div class="sec">Install as an app</div>
-  <div class="group"><div class="cell about">
+  <div class="sec webonly">Install as an app</div>
+  <div class="group webonly"><div class="cell about">
     In Chrome, open the menu and tap <b>Add to Home screen</b>. Gaanlipi then opens like an app, and shows up when you tap Share in the YouTube app.
   </div></div>
 
   <div class="sec">About</div>
   <div class="group"><div class="cell about">
     The link or file is sent to Google Gemini so it can listen to the song. Your key and your songs are kept only in this browser. Only public YouTube videos work. Lyrics of other people's songs are for personal use; publishing them may break copyright.
-    <div style="margin-top:8px"><b>Gaanlipi Web 3.2</b></div>
+    <div style="margin-top:8px"><b>Gaanlipi 3.3</b></div>
   </div></div>
 </section>
 </div>
@@ -479,6 +480,7 @@ select.input{appearance:none;-webkit-appearance:none;background-image:linear-gra
 <div class="toast" id="toast"></div>
 
 <script>
+if (window.GaanlipiNative) document.documentElement.classList.add("native");
 {
 const BASE = "https://generativelanguage.googleapis.com";
 const DEFAULT_MODEL = "gemini-flash-latest";
@@ -833,6 +835,7 @@ async function onLink() {
 $("link").addEventListener("input", onLink);
 $("clearLink").addEventListener("click", () => { $("link").value = ""; onLink(); });
 $("paste").addEventListener("click", async () => {
+  if (window.GaanlipiNative) { const t = String(window.GaanlipiNative.paste() || ""); if (!t.trim()) return toast("Clipboard is empty"); $("link").value = t.trim(); onLink(); return; }
   try { const t = await navigator.clipboard.readText(); if (!t.trim()) return toast("Clipboard is empty"); $("link").value = t.trim(); onLink(); }
   catch { $("link").focus(); toast("Long-press the box and tap Paste"); }
 });
@@ -984,15 +987,19 @@ function viewText(song) {
 $("times").addEventListener("change", () => { store.set("times", $("times").checked); renderSong(); });
 $("copy").addEventListener("click", async () => {
   const t = viewText(current);
+  if (NATIVE) { NATIVE.copy(t); toast("Copied"); return; }
   try { await navigator.clipboard.writeText(t); toast("Copied"); }
   catch { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Copied"); } catch { toast("Couldn't copy"); } ta.remove(); }
 });
 $("share").addEventListener("click", async () => {
   const t = viewText(current);
+  if (NATIVE) { NATIVE.share(displayTitle(current), t); return; }
   if (navigator.share) { try { await navigator.share({ title: displayTitle(current), text: t }); } catch {} }
   else { try { await navigator.clipboard.writeText(t); toast("Sharing isn't available, so it's copied"); } catch {} }
 });
+const NATIVE = window.GaanlipiNative || null;
 function download(name, text) {
+  if (NATIVE) { NATIVE.saveText(name, text); return; }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
